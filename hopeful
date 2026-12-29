@@ -48,7 +48,7 @@ task.spawn(function()
                 ShotData = {
                     HitInfoList = {{Normal = -difference.Unit, MultiIndex = 1, Position = target.Position, Part = target, ["\7"] = 0}},
                     Direction = difference.Unit,
-                    AmmoData = {MaxAmmo = 45, Ammo = 100},
+                    AmmoData = {MaxAmmo = 450, Ammo = 100},
                     ShotOriginPos = originPos,
                     ShotOriginAtt = origin,
                     ShotId = random:NextInteger(1, 99),
