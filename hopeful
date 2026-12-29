@@ -43,7 +43,7 @@ task.spawn(function()
             if difference.Magnitude < 0.01 then return end
             remote:FireServer({
                 ["\15"] = itemId,
-                ["\16"] = 1,
+                ["\16"] = 0,
                 ["\3"] = "action",
                 ShotData = {
                     HitInfoList = {{Normal = -difference.Unit, MultiIndex = 1, Position = target.Position, Part = target, ["\7"] = 0}},
