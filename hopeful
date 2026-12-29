@@ -1,0 +1,63 @@
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local player = Players.LocalPlayer
+local remote = ReplicatedStorage:WaitForChild("Library"):WaitForChild("RemotesManager"):WaitForChild("ToolInputHandler")
+if _G.ROTD_AK then
+    _G.ROTD_AK = false
+    return
+end
+_G.ROTD_AK = true
+local random = Random.new()
+task.spawn(function()
+    while _G.ROTD_AK do
+        pcall(function()
+            local character = player.Character
+            local root = character and character:FindFirstChild("HumanoidRootPart")
+            local entities = workspace:FindFirstChild("Entity")
+            if not character or not root or not entities then return end
+            local weapon, origin, itemId
+            for _, obj in ipairs(character:GetChildren()) do
+                if obj:IsA("Model") then
+                    local handle = obj:FindFirstChild("Handle")
+                    local bullet = handle and handle:FindFirstChild("BulletOrigin")
+                    local id = obj:GetAttribute("StorageItemId")
+                    if bullet and id then
+                        weapon, origin, itemId = obj, bullet, id
+                        break
+                    end
+                end
+            end
+            if not weapon then return end
+            local target, best = nil, 50
+            for _, entity in ipairs(entities:GetChildren()) do
+                local head = entity:FindFirstChild("Head")
+                local zombie = entity:FindFirstChild("Zombie")
+                if head and head:IsA("BasePart") and zombie and zombie:IsA("Humanoid") and zombie.Health > 0 then
+                    local distance = (head.Position - root.Position).Magnitude
+                    if distance < best then target, best = head, distance end
+                end
+            end
+            if not target then return end
+            local originPos = origin:IsA("Attachment") and origin.WorldPosition or origin.Position
+            local difference = target.Position - originPos
+            if difference.Magnitude < 0.01 then return end
+            remote:FireServer({
+                ["\15"] = itemId,
+                ["\16"] = 1,
+                ["\3"] = "action",
+                ShotData = {
+                    HitInfoList = {{Normal = -difference.Unit, MultiIndex = 1, Position = target.Position, Part = target, ["\7"] = 0}},
+                    Direction = difference.Unit,
+                    AmmoData = {MaxAmmo = 45, Ammo = 1},
+                    ShotOriginPos = originPos,
+                    ShotOriginAtt = origin,
+                    ShotId = random:NextInteger(1, 99),
+                    Victims = {},
+                    ToolModelIndex = 1,
+                    TargetPoints = {target.Position},
+                },
+            })
+        end)
+        task.wait(0.35)
+    end
+end)
